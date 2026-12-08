@@ -125,7 +125,8 @@ export const TABLES = {
   sizes: [2, 2, 2, 2, 4, 4, 4, 6],
   minutes: 90,
   every: 30,
-  maxParty: 8,
+  // the biggest table seats 6; bigger groups ask about private hire
+  maxParty: 6,
   days: 30,
   // the last booking starts this long before closing
   lastBefore: 90,

@@ -3,44 +3,12 @@
 
 import { CAFE, SERVICE, BAKE_OF_THE_DAY, ALLERGENS, TAGS, MENU, SECTIONS, WORKSHOPS, CAKES, BOXES, PEOPLE, SUPPLIERS, REVIEWS, sectionById } from './data.js'
 import { ART, ICON, LOGO, STAMP } from './art.js'
+import { $, $$, esc, photo, STAR } from './ui.js'
+import { load, priceOf, soldOut } from './live.js'
+import * as P from './pages.js'
 import { now, isOpen, openLine, fmtTime, fmtRange, DAYS, money } from './time.js'
 
 const app = document.getElementById('app')
-const $ = (sel, root = document) => root.querySelector(sel)
-const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-
-// ---------------------------------------------------------------- Photos
-// Each photo the site needs, with what it should show. Until a file is given, a labelled placeholder
-// stands in its place. Files go in previews/larder/ as <name>.webp.
-const PHOTOS = {
-  hero: { file: null, art: 'loaf', note: 'The counter full of bread and pastries, room for text on one side' },
-  front: { file: null, art: 'shop', note: 'The shop front and sign from the street' },
-  'room-1': { file: null, art: 'cup', note: 'Inside: tables by the window' },
-  'room-2': { file: null, art: 'cup', note: 'Inside: the room from the counter' },
-  'bread-1': { file: null, art: 'loaf', note: 'Sourdough loaves, whole' },
-  'bread-2': { file: null, art: 'loaf', note: 'A loaf cut open, showing the crumb' },
-  'pastry-1': { file: null, art: 'croissant', note: 'Croissants and buns from above' },
-  'pastry-2': { file: null, art: 'croissant', note: 'Pastries from the side' },
-  'brunch-1': { file: null, art: 'plate', note: 'A weekend brunch plate from above' },
-  'brunch-2': { file: null, art: 'plate', note: 'Another brunch plate from above' },
-  lunch: { file: null, art: 'plate', note: 'A toastie, or soup with bread' },
-  'coffee-1': { file: null, art: 'cup', note: 'A flat white with latte art' },
-  'coffee-2': { file: null, art: 'cup', note: 'An espresso pouring' },
-  cake: { file: null, art: 'cake', note: 'A whole celebration cake' },
-  box: { file: null, art: 'box', note: 'A sharing box of pastries from above' },
-  workshop: { file: null, art: 'whisk', note: 'Hands shaping dough on a floured table' },
-  baker: { file: null, art: 'loaf', note: 'The baker at work, from the side or behind' },
-  'detail-1': { file: null, art: 'wheat', note: 'Flour sacks or a stamped paper bag' },
-  'detail-2': { file: null, art: 'wheat', note: 'Jars and the menu board' },
-}
-const IMG = '/preview/larder/'
-const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>'
-function photo(key, cls = '', alt = '') {
-  const p = PHOTOS[key]
-  if (p?.file) return `<div class="photo ${cls}"><img src="${IMG}${p.file}" alt="${esc(alt)}" loading="lazy" decoding="async"></div>`
-  return `<div class="photo ${cls}" role="img" aria-label="${esc(alt || p?.note || '')}"><div class="ph">${ART[p?.art || 'loaf']}<span>Photo: ${esc(key)}</span><small>${esc(p?.note || '')}</small></div></div>`
-}
 
 // ---------------------------------------------------------------- Shared parts
 const NAV = [
@@ -93,7 +61,7 @@ function footer() {
     </div>
     <div class="base">
       <span>© ${new Date().getFullYear()} Larder &amp; Loaf · Website by <a href="https://pagesbyalexa.com" style="color:#fff">Pages by Alexa</a></span>
-      <span><a href="/privacy/">Privacy</a> · <a href="/visit/#access">Accessibility</a></span>
+      <span><a href="/privacy/">Privacy</a> · <a href="/visit/#access">Accessibility</a> · <a href="/admin/">Staff</a></span>
     </div>
   </div></footer>
   <nav class="phone-bar" aria-label="Quick links"><a href="tel:${CAFE.tel}">Call</a><a href="/menu/">Menu</a><a class="go" href="/order/">Order ahead</a></nav>`
@@ -115,12 +83,18 @@ const PAGES = {
   '/menu/': { title: `Menu · ${CAFE.name}`, draw: menuPage },
   '/visit/': { title: `Visit · ${CAFE.name}`, draw: visitPage },
   '/story/': { title: `Our story · ${CAFE.name}`, draw: storyPage },
-  '/order/': { title: `Order ahead · ${CAFE.name}`, draw: () => soon('Order ahead', 'Pick your coffee and pastries, choose a time, pay, and skip the queue.') },
-  '/book/': { title: `Book a table · ${CAFE.name}`, draw: () => soon('Book a table', 'Live free times for breakfast, lunch and weekend brunch, with a confirmation email and a link to change or cancel.') },
-  '/workshops/': { title: `Workshops · ${CAFE.name}`, draw: () => soon('Baking workshops', 'Sourdough, croissants and kids’ bun baking, with seats left and online booking.') },
-  '/cakes/': { title: `Cakes & catering · ${CAFE.name}`, draw: () => soon('Cakes & catering', 'Celebration cakes and sharing boxes, ordered 48 hours ahead, and private hire.') },
-  '/gift-cards/': { title: `Gift cards · ${CAFE.name}`, draw: () => soon('Gift cards', 'Buy a gift card online. It arrives by email with a code to spend in the café or when ordering ahead.') },
-  '/privacy/': { title: `Privacy · ${CAFE.name}`, draw: () => soon('Privacy', 'What we keep when you order or book, and for how long.') },
+  '/order/': P.order,
+  '/order/done/': P.orderDone,
+  '/book/': P.book,
+  '/book/manage/': P.manage,
+  '/workshops/': P.workshops,
+  '/workshops/done/': P.workshopsDone,
+  '/cakes/': P.cakes,
+  '/cakes/done/': P.cakesDone,
+  '/gift-cards/': P.gifts,
+  '/gift-cards/done/': P.giftDone,
+  '/privacy/': P.privacy,
+  '/admin/': P.owner,
 }
 
 function home() {
@@ -221,7 +195,8 @@ function mapArt() {
 }
 
 function menuItem(m) {
-  return `<li class="item" data-tags="${m.tags.join(' ')}"><span class="name">${esc(m.name)}</span><span class="price">${money(m.price)}</span>${m.desc ? `<span class="desc">${esc(m.desc)}</span>` : ''}${m.tags.length ? `<span class="meta">${tags(m)}</span>` : ''}</li>`
+  const out = soldOut(m)
+  return `<li class="item${out ? ' out' : ''}" data-tags="${m.tags.join(' ')}"><span class="name">${esc(m.name)}</span><span class="price">${money(priceOf(m))}</span>${m.desc ? `<span class="desc">${esc(m.desc)}</span>` : ''}${m.tags.length || out ? `<span class="meta">${out ? '<span class="tag out">Sold out today</span>' : ''}${tags(m)}</span>` : ''}</li>`
 }
 
 function menuPage() {
@@ -365,26 +340,29 @@ function storyPage() {
   </div></section>`
 }
 
-function soon(title, text) {
-  return `<div class="page-head"><div class="wrap">
-    <p class="crumbs"><a href="/">Home</a> / ${esc(title)}</p>
-    <h1>${esc(title)}</h1>
-  </div></div>
-  <section class="tight"><div class="wrap"><div class="soon"><span class="eyebrow">Coming soon</span><p class="lede">${esc(text)}</p><a class="link" href="/">Back to the home page</a></div></div></section>`
-}
-
 // ---------------------------------------------------------------- Drawing and links
-function draw(path, push) {
-  const page = PAGES[path] || PAGES['/']
-  if (push) history.pushState({}, '', path)
+function draw(path) {
+  const page = PAGES[path] || NOT_FOUND
   document.title = page.title
+  document.body.classList.remove('ordering')
   app.innerHTML = `${strip()}${header(path)}<main id="main">${page.draw()}</main>${footer()}`
   if (path === '/menu/') bindMenu()
+  page.bind?.()
   bindChrome()
   reveal()
   if (location.hash) $(location.hash)?.scrollIntoView()
   else window.scrollTo(0, 0)
+  $('#main h1')?.setAttribute('tabindex', '-1')
 }
+// Another page, by its address with any ?query and #hash
+function goTo(href) {
+  const url = new URL(href, location.href)
+  history.pushState({}, '', url.pathname + url.search + url.hash)
+  draw(url.pathname)
+  $('#main h1')?.focus({ preventScroll: true })
+}
+P.setGo(goTo)
+const NOT_FOUND = { title: `Page not found · ${CAFE.name}`, draw: () => `<div class="page-head"><div class="wrap"><h1>That page isn’t here.</h1><p class="lede">It may have moved. Try the <a class="link" href="/menu/">menu</a>, or <a class="link" href="/">the home page</a>.</p></div></div>` }
 
 function bindChrome() {
   const head = $('header.top')
@@ -426,14 +404,14 @@ document.addEventListener('click', (e) => {
   const url = new URL(a.href, location.href)
   if (url.origin !== location.origin) return
   if (url.pathname === location.pathname && url.hash) return
-  if (!PAGES[url.pathname]) return
+  if (url.pathname.startsWith('/api/')) return
   e.preventDefault()
-  history.pushState({}, '', url.pathname + url.hash)
-  draw(url.pathname, false)
+  goTo(url.href)
 })
-addEventListener('popstate', () => draw(location.pathname, false))
+addEventListener('popstate', () => draw(location.pathname))
 
 // Keep the "open now" line right: redraw the strip every minute
 setInterval(() => { const s = $('.strip'); if (s) s.outerHTML = strip() }, 60000)
 
-draw(location.pathname, false)
+// The owner's prices, sold-out items and hours first (a moment), then the page
+load().finally(() => draw(location.pathname))

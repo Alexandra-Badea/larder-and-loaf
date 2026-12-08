@@ -16,7 +16,7 @@ export function now(date = new Date()) {
 
 // Hours for a date key ('2026-12-25'): [open, close] in minutes, or null when closed
 export function hoursOn(key, day, hours = CAFE.hours) {
-  if (CAFE.closed[key.slice(5)]) return null
+  if (CAFE.closed[key.slice(5)] || CAFE.extraClosed?.[key]) return null
   return hours[day] || null
 }
 
@@ -49,4 +49,24 @@ export function openLine(t = now(), hours = CAFE.hours) {
     if (nh) return `Closed now. Opens ${i === 1 ? 'tomorrow' : DAYS[d.getUTCDay()]} at ${fmtTime(nh[0])}`
   }
   return 'Closed for now'
+}
+
+// Days as keys ('2026-12-02'), counted in Leeds
+export const dayOf = (key) => new Date(`${key}T12:00:00Z`).getUTCDay()
+export const addDays = (key, n) => new Date(Date.parse(`${key}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10)
+export function minsUntil(key, mins, t = now()) {
+  const days = Math.round((Date.parse(`${key}T12:00:00Z`) - Date.parse(`${t.key}T12:00:00Z`)) / 864e5)
+  return days * 1440 + mins - t.mins
+}
+// "Tuesday 8 December", or "Tue 8 Dec"
+export function fmtDay(key, short = false) {
+  const d = new Date(`${key}T12:00:00Z`)
+  const day = DAYS[d.getUTCDay()], month = MONTHS[d.getUTCMonth()]
+  return short ? `${day.slice(0, 3)} ${d.getUTCDate()} ${month.slice(0, 3)}` : `${day} ${d.getUTCDate()} ${month}`
+}
+export function relDay(key, short = false) {
+  const t = now()
+  if (key === t.key) return 'Today'
+  if (key === addDays(t.key, 1)) return 'Tomorrow'
+  return fmtDay(key, short)
 }
