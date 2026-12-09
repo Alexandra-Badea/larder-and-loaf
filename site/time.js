@@ -1,4 +1,4 @@
-// Time in Leeds (London time), whatever the visitor's own clock says, and the "open now" line.
+// Time in Bristol (London time), whatever the visitor's own clock says, and the "open now" line.
 
 import { CAFE } from './data.js'
 
@@ -8,7 +8,7 @@ export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', '
 const parts = new Intl.DateTimeFormat('en-GB', { timeZone: CAFE.timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' })
 const WD = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
 
-// { day: 0-6, mins: minutes after midnight, key: '2026-12-02' } in Leeds
+// { day: 0-6, mins: minutes after midnight, key: '2026-12-02' } in Bristol
 export function now(date = new Date()) {
   const p = Object.fromEntries(parts.formatToParts(date).map((x) => [x.type, x.value]))
   return { day: WD[p.weekday], mins: Number(p.hour) * 60 + Number(p.minute), key: `${p.year}-${p.month}-${p.day}`, month: Number(p.month), date: Number(p.day) }
@@ -51,7 +51,7 @@ export function openLine(t = now(), hours = CAFE.hours) {
   return 'Closed for now'
 }
 
-// Days as keys ('2026-12-02'), counted in Leeds
+// Days as keys ('2026-12-02'), counted in Bristol
 export const dayOf = (key) => new Date(`${key}T12:00:00Z`).getUTCDay()
 export const addDays = (key, n) => new Date(Date.parse(`${key}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10)
 export function minsUntil(key, mins, t = now()) {

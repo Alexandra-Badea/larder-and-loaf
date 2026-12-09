@@ -100,7 +100,7 @@ function openOn(S, key) {
 const dayOf = (key) => new Date(`${key}T12:00:00Z`).getUTCDay()
 const addDays = (key, n) => new Date(Date.parse(`${key}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10)
 const validKey = (key) => /^\d{4}-\d{2}-\d{2}$/.test(key) && !Number.isNaN(Date.parse(`${key}T12:00:00Z`))
-// Minutes from now to a time on a day, in Leeds time
+// Minutes from now to a time on a day, in Bristol time
 function minsUntil(key, mins) {
   const t = now()
   const days = Math.round((Date.parse(`${key}T12:00:00Z`) - Date.parse(`${t.key}T12:00:00Z`)) / 864e5)

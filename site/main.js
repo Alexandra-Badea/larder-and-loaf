@@ -2,7 +2,7 @@
 // so links work without reloading. The café's facts and menu are in data.js.
 
 import { CAFE, SERVICE, BAKE_OF_THE_DAY, ALLERGENS, TAGS, MENU, SECTIONS, WORKSHOPS, CAKES, BOXES, PEOPLE, SUPPLIERS, REVIEWS, sectionById } from './data.js'
-import { ART, ICON, LOGO, STAMP } from './art.js'
+import { ART, ICON, LOGO, MAP, SPARK, sticker } from './art.js'
 import { $, $$, esc, photo, STAR } from './ui.js'
 import { load, priceOf, soldOut } from './live.js'
 import * as P from './pages.js'
@@ -25,14 +25,14 @@ const tags = (item) => item.tags.map((t) => `<span class="tag" title="${TAGS[t]}
 function strip() {
   const o = isOpen()
   return `<div class="strip"><div class="wrap">
-    <span><span class="dot ${o.open ? 'open' : 'closed'}"></span>${esc(openLine())}</span>
+    <span class="open-now"><span class="dot ${o.open ? 'open' : 'closed'}"></span>${esc(openLine())}</span>
     <span class="small where"><a href="${CAFE.maps}" target="_blank" rel="noopener">${CAFE.street}, ${CAFE.area}</a> · <a href="tel:${CAFE.tel}">${CAFE.phone}</a></span>
   </div></div>`
 }
 
 function header(path) {
   return `<header class="top"><div class="wrap">
-    <a class="logo" href="/" aria-label="${CAFE.name}, home">${LOGO}<span><b>Larder &amp; Loaf</b><small>Bakery &amp; coffee · Leeds</small></span></a>
+    <a class="logo" href="/" aria-label="${CAFE.name}, home">${LOGO}<span><b>Larder &amp; Loaf</b><small>Bakery &amp; coffee · Bristol</small></span></a>
     <nav class="main" aria-label="Main">${NAV.filter(([href]) => href !== '/order/').map(([href, label]) => `<a href="${href}"${path.startsWith(href) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
     <a class="btn btn-red" href="/order/">Order ahead</a>
     <button class="burger" type="button" aria-label="Open the menu" aria-expanded="false">${ICON.burger}</button>
@@ -43,7 +43,7 @@ function footer() {
   return `<footer class="site"><div class="wrap">
     <div class="cols">
       <div style="display:grid;gap:16px;align-content:start">
-        <a class="logo" href="/">${LOGO}<span><b>Larder &amp; Loaf</b><small>Bakery &amp; coffee · Leeds</small></span></a>
+        <a class="logo" href="/">${LOGO}<span><b>Larder &amp; Loaf</b><small>Bakery &amp; coffee · Bristol</small></span></a>
         <p style="color:#d7c9b6;max-width:30ch">Sourdough, pastries and coffee on ${CAFE.street}, ${CAFE.area}. Baked here every morning.</p>
       </div>
       <div><h3>Open</h3><ul class="hours">${hoursList(true)}</ul></div>
@@ -79,7 +79,7 @@ function hoursList(compact = false) {
 
 // ---------------------------------------------------------------- Pages
 const PAGES = {
-  '/': { title: `${CAFE.name} · Bakery and coffee in Chapel Allerton, Leeds`, draw: home },
+  '/': { title: `${CAFE.name} · Bakery and coffee on Gloucester Road, Bristol`, draw: home },
   '/menu/': { title: `Menu · ${CAFE.name}`, draw: menuPage },
   '/visit/': { title: `Visit · ${CAFE.name}`, draw: visitPage },
   '/story/': { title: `Our story · ${CAFE.name}`, draw: storyPage },
@@ -99,99 +99,105 @@ const PAGES = {
 
 function home() {
   const t = now()
-  const bake = BAKE_OF_THE_DAY[t.day]
+  const bake = BAKE_OF_THE_DAY[t.day] || BAKE_OF_THE_DAY[2]
   const h = CAFE.hours[t.day]
   const weekend = t.day === 0 || t.day === 6
   const taster = ['bakes', 'brunch', 'drinks'].map((s) => {
-    const items = MENU.filter((m) => m.section === s).slice(0, 4)
-    return `<div><h3>${sectionById(s).name}</h3><ul class="items">${items.map(menuItem).join('')}</ul></div>`
+    const items = MENU.filter((m) => m.section === s).slice(0, 5)
+    return `<div class="board-col"><h3>${sectionById(s).name}</h3><ul class="items">${items.map(menuItem).join('')}</ul></div>`
   }).join('')
   return `
-  <section class="hero"><div class="wrap">
-    <div class="hero-text">
-      <span class="eyebrow">Sourdough bakery &amp; coffee · ${CAFE.area}</span>
-      <h1>Bread out of the oven by 7:30. <em>Coffee until it’s gone.</em></h1>
-      <p class="lede">We bake sourdough and pastries every morning on ${CAFE.street}, make coffee from beans roasted a mile away, and do brunch at the weekend. Sit in, or order ahead and walk straight past the queue.</p>
-      <div class="row"><a class="btn btn-red" href="/order/">Order ahead</a><a class="btn btn-line" href="/book/">Book a table</a><a class="link" href="/menu/">See the menu</a></div>
-      <dl class="facts">
-        <div><dt>Today</dt><dd>${h ? fmtRange(h[0], h[1]) : 'Closed today'}</dd></div>
-        <div><dt>Loaf of the day</dt><dd>${bake ? esc(bake.name) : 'Back on Tuesday'}</dd></div>
-        <div><dt>Find us</dt><dd><a href="${CAFE.maps}" target="_blank" rel="noopener">${CAFE.street}, LS7</a></dd></div>
-      </dl>
+  <section class="hero">
+    ${photo('hero', 'hero-photo', 'Inside Larder & Loaf: the olive counter, brass lamps and the pastry case', null, '100vw', true)}
+    <div class="wrap hero-text">
+      <p class="eyebrow">Bakery &amp; coffee · Gloucester Road, Bristol</p>
+      <h1>Bread from the oven, <em>coffee all day.</em></h1>
+      <p class="lede">Sourdough and pastries baked here every morning, coffee from a Bristol roaster, and a slow brunch at the weekend.</p>
+      <div class="row"><a class="btn btn-light" href="/order/">Order ahead</a><a class="btn btn-ghost" href="/book/">Book a table</a></div>
     </div>
-    <div class="photo-wrap">${photo('hero', '', 'The Larder & Loaf counter, full of bread and pastries')}<div class="stamp" aria-hidden="true">${STAMP}</div></div>
+  </section>
+
+  <section class="intro"><div class="wrap">
+    <p class="statement">A neighbourhood bakery on Gloucester Road. We mix the dough the day before, bake at five, and open the doors at <em>half past seven.</em></p>
+    <dl class="facts">
+      <div><dt>Today</dt><dd>${h ? fmtRange(h[0], h[1]) : 'Closed today'}</dd></div>
+      <div><dt>Loaf of the day</dt><dd>${h ? esc(bake.name) : 'Back on Tuesday'}</dd></div>
+      <div><dt>Find us</dt><dd><a href="${CAFE.maps}" target="_blank" rel="noopener">${CAFE.street}, ${CAFE.town.split(' ').pop()}</a></dd></div>
+    </dl>
   </div></section>
 
-  <section class="paper tight"><div class="wrap board">
-    <div class="card">
-      <span class="eyebrow">From the oven ${t.day === 1 ? 'tomorrow' : 'today'}</span>
-      <h3>${esc((BAKE_OF_THE_DAY[t.day] || BAKE_OF_THE_DAY[2]).name)}</h3>
-      <p style="color:#d7c9b6">${esc((BAKE_OF_THE_DAY[t.day] || BAKE_OF_THE_DAY[2]).note)} On top of our everyday country sourdough, croissants and cardamom buns.</p>
-      <div class="row"><a class="btn btn-red" href="/order/">Keep one for me</a></div>
-      <svg class="bg" viewBox="0 0 120 120" aria-hidden="true">${ART.loafPath}</svg>
+  <section class="loaf-day"><div class="wrap">
+    ${photo('coffee-1', 'loaf-photo', 'A latte and a croissant on an oak table')}
+    <div class="loaf-day-text">
+      <p class="eyebrow">From the oven ${t.day === 1 ? 'tomorrow' : 'today'}</p>
+      <h2>${esc(bake.name)}</h2>
+      <p class="lede">${esc(bake.note)} On the counter with our country sourdough, croissants and cardamom buns.</p>
+      <ol class="week">${[2, 3, 4, 5, 6, 0].map((d) => `<li class="${d === t.day ? 'today' : ''}"><span>${DAYS[d]}</span><b>${esc(BAKE_OF_THE_DAY[d].name)}</b></li>`).join('')}</ol>
+      <a class="link" href="/order/">Keep one for me ${ICON.arrow}</a>
     </div>
-    <div>
-      <span class="eyebrow">The week’s loaves</span>
-      <ul class="week" style="margin-top:14px">${[2, 3, 4, 5, 6, 0].map((d) => `<li class="${d === t.day ? 'today' : ''}"><b>${DAYS[d]}</b><span>${esc(BAKE_OF_THE_DAY[d].name)}</span></li>`).join('')}<li><b>Monday</b><span class="muted">Closed. We’re at the market buying vegetables.</span></li></ul>
-    </div>
+  </div></section>
+
+  <section class="board"><div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">The menu</p><h2>Breakfast, lunch and a <em>long weekend brunch.</em></h2></div><a class="btn btn-light" href="/menu/">See the whole menu</a></div>
+    <div class="taster">${taster}</div>
+    <p class="board-note">${weekend ? `Brunch today, ${SERVICE.brunch.label.split(', ')[1]}.` : `Breakfast ${SERVICE.breakfast.label.split(', ')[1]} · lunch ${SERVICE.lunch.label.split(', ')[1]}.`} Oat milk at no extra cost. Allergens on the menu.</p>
   </div></section>
 
   <section><div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow">What we serve</span><h2>Breakfast, lunch and a <em>long</em> weekend brunch.</h2></div><a class="btn btn-line" href="/menu/">The whole menu</a></div>
-    <div class="taster">${taster}</div>
-    <p class="muted small" style="margin-top:24px">${weekend ? `Brunch today: ${SERVICE.brunch.label.split(', ')[1]}.` : `Breakfast ${SERVICE.breakfast.label.split(', ')[1]}, lunch ${SERVICE.lunch.label.split(', ')[1]}.`} Oat milk at no extra cost. Allergens are listed on the menu.</p>
-  </div></section>
-
-  <section class="paper"><div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow">Plan ahead</span><h2>Skip the queue, keep a table, <em>bake with us.</em></h2></div></div>
+    <div class="sec-head"><div><p class="eyebrow">Plan ahead</p><h2>Skip the queue, keep a table, <em>bake with us.</em></h2></div></div>
     <div class="tiles">
-      ${tile('/order/', 'coffee-1', 'Order ahead', 'Coffee and pastries ready at the time you pick. Pay online, collect from the end of the counter.', 'Order now')}
-      ${tile('/book/', 'brunch-1', 'Book a table', 'For breakfast, lunch or weekend brunch, up to 8 people. We keep half the room for walk-ins.', 'See free times')}
-      ${tile('/workshops/', 'workshop', 'Baking workshops', `${WORKSHOPS.map((w) => w.name.split(' (')[0]).join(', ')}. Evenings in the bakery after closing.`, 'See dates')}
-      ${tile('/cakes/', 'cake', 'Cakes for celebrations', `${CAKES.length} cakes to order whole, written on in chocolate, ready 48 hours after you order.`, 'Order a cake')}
-      ${tile('/cakes/#boxes', 'box', 'Sharing boxes', `Pastries, sandwiches or cookies for the office or a party, from ${money(Math.min(...BOXES.map((b) => b.price)))}.`, 'See boxes')}
-      ${tile('/gift-cards/', 'detail-1', 'Gift cards', 'From £5 to £150, sent by email in a minute. Good in the café and online.', 'Buy one')}
+      ${tile('/order/', 'pastry-1', 'Order ahead', 'Coffee and bakes ready at the time you pick, with your name on.', 'Order now')}
+      ${tile('/book/', 'room-1', 'Book a table', 'Breakfast, lunch or weekend brunch, up to 6 people.', 'See free times')}
+      ${tile('/workshops/', 'workshop', 'Baking classes', 'Sourdough, croissants and kids’ buns, in the bakery after closing.', 'See dates')}
+    </div>
+    <ul class="more">
+      <li><a href="/cakes/"><span>Celebration cakes</span><small>${CAKES.length} cakes to order whole, 48 hours ahead</small>${ICON.arrow}</a></li>
+      <li><a href="/cakes/#boxes"><span>Sharing boxes</span><small>For the office or a party, from ${money(Math.min(...BOXES.map((b) => b.price)))}</small>${ICON.arrow}</a></li>
+      <li><a href="/gift-cards/"><span>Gift cards</span><small>From £5 to £150, sent by email</small>${ICON.arrow}</a></li>
+      <li><a href="/cakes/#hire"><span>Private hire</span><small>The whole café, after hours</small>${ICON.arrow}</a></li>
+    </ul>
+  </div></section>
+
+  <section class="story-band"><div class="wrap split">
+    ${photo('baker', '', 'Making coffee at the Larder & Loaf counter')}
+    <div class="story-text">
+      <p class="eyebrow">How we bake</p>
+      <h2>Forty-eight hours from flour <em>to loaf.</em></h2>
+      <p class="lede">Hana mixes the dough the day before, it rests overnight in the cold and goes in the oven at five. Whatever’s left at closing goes to a food bank in Bristol that evening.</p>
+      <dl class="stats"><div><dt>48</dt><dd>hours from mixing to baking</dd></div><div><dt>5am</dt><dd>the oven goes on</dd></div><div><dt>0</dt><dd>loaves thrown away</dd></div></dl>
+      <a class="link" href="/story/">Our story ${ICON.arrow}</a>
     </div>
   </div></section>
 
-  <section><div class="wrap split">
-    ${photo('baker', '', 'Hana shaping loaves in the bakery')}
-    <div style="display:grid;gap:20px">
-      <span class="eyebrow">Our story</span>
-      <h2>Forty-eight hours from <em>flour to loaf.</em></h2>
-      <p class="lede">Hana mixes the dough the day before, it rests overnight in the cold, and goes in the oven at 5. What doesn’t sell by closing goes to a food bank on Chapeltown Road the same evening.</p>
-      <div class="row"><a class="btn btn-line" href="/story/">How we bake</a></div>
-    </div>
-  </div></section>
-
-  <section class="paper"><div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow">What regulars say</span><h2>Our neighbours, <em>mostly.</em></h2></div></div>
-    <div class="quotes">${REVIEWS.map((r) => `<figure class="quote"><span class="stars" role="img" aria-label="5 out of 5">${STAR.repeat(5)}</span><p>“${esc(r.text)}”</p><figcaption class="muted small">${esc(r.name)}</figcaption></figure>`).join('')}</div>
+  <section class="reviews"><div class="wrap">
+    <p class="eyebrow center">What regulars say</p>
+    <div class="quotes">${REVIEWS.map((r) => `<figure class="quote"><span class="stars" role="img" aria-label="5 out of 5">${STAR.repeat(5)}</span><blockquote>“${esc(r.text)}”</blockquote><figcaption>${esc(r.name)}</figcaption></figure>`).join('')}</div>
   </div></section>
 
   ${visitBlock()}`
 }
 
 function tile(href, img, title, text, go) {
-  return `<a class="tile" href="${href}">${photo(img)}<div class="body"><h3>${title}</h3><p class="muted">${text}</p><span class="go">${go} →</span></div></a>`
+  return `<a class="tile" href="${href}">${photo(img, '', '', null, '(max-width: 900px) 100vw, 33vw')}<div class="body"><h3>${title}</h3><p>${text}</p><span class="go">${go} ${ICON.arrow}</span></div></a>`
 }
 
 function visitBlock() {
-  return `<section class="ink"><div class="wrap visit">
+  return `<section class="visit-band">
+    ${photo('front', 'front-photo', 'The Larder & Loaf shop front on Gloucester Road', null, '100vw')}
+    <div class="wrap visit">
     <div style="display:grid;gap:22px">
-      <span class="eyebrow">Come in</span>
-      <h2>On ${CAFE.street}, <em>in the middle of Chapel Allerton.</em></h2>
-      <p class="lede">Fifteen minutes on the bus from the city centre. Step-free, with an accessible toilet. Dogs welcome inside.</p>
-      <ul class="hours">${hoursList()}</ul>
-      <div class="row"><a class="btn btn-red" href="${CAFE.maps}" target="_blank" rel="noopener">Directions</a><a class="btn btn-line" style="border-color:var(--paper)" href="tel:${CAFE.tel}">Call ${CAFE.phone}</a></div>
+      <p class="eyebrow">Come in</p>
+      <h2>${CAFE.street}, <em>Bishopston.</em></h2>
+      <p class="lede">Ten minutes on the bus from the city centre. Step-free, with an accessible toilet. Dogs welcome inside.</p>
+      <div class="row"><a class="btn btn-light" href="${CAFE.maps}" target="_blank" rel="noopener">Directions</a><a class="btn btn-ghost" href="tel:${CAFE.tel}">Call ${CAFE.phone}</a></div>
     </div>
-    ${mapArt()}
+    <ul class="hours">${hoursList()}</ul>
   </div></section>`
 }
 
-// A drawn map of Harrogate Road and the streets around it (not to scale)
+// A drawn map of Gloucester Road and the streets around it (not to scale)
 function mapArt() {
-  return `<div class="map">${ART.map}<a class="btn btn-ink" href="${CAFE.maps}" target="_blank" rel="noopener">Open in Google Maps</a></div>`
+  return `<div class="map">${MAP}<a class="btn btn-ink" href="${CAFE.maps}" target="_blank" rel="noopener">Open in Google Maps</a></div>`
 }
 
 function menuItem(m) {
@@ -289,7 +295,7 @@ function visitPage() {
     <div style="display:grid;gap:18px">
       <h2 style="font-size:2rem">Getting here</h2>
       <ul class="facts-list">
-        <li>${ICON.bus}<span><b>By bus</b><br><span class="muted">Several buses run from Leeds city centre up Harrogate Road and stop by the café. About 15 minutes.</span></span></li>
+        <li>${ICON.bus}<span><b>By bus</b><br><span class="muted">Several buses run from Bristol city centre up Gloucester Road and stop by the café. About 15 minutes.</span></span></li>
         <li>${ICON.car}<span><b>By car</b><br><span class="muted">Free parking on the side streets for two hours. Please don’t block the driveways.</span></span></li>
         <li>${ICON.bike}<span><b>By bike</b><br><span class="muted">Two bike stands right outside the door.</span></span></li>
       </ul>
@@ -305,7 +311,7 @@ function visitPage() {
     </div>
   </div></section>
   <section><div class="wrap split">
-    ${photo('front', '', 'The Larder & Loaf shop front on Harrogate Road')}
+    ${photo('front', '', 'The Larder & Loaf shop front on Gloucester Road')}
     ${photo('room-1', '', 'Tables by the window inside Larder & Loaf')}
   </div></section>`
 }
@@ -316,7 +322,7 @@ function storyPage() {
     ['8 pm', 'Overnight', 'The shaped loaves rest in the cold for 14 hours. That’s where the flavour comes from.'],
     ['5 am', 'Morning', 'The oven is at 250°C. Loaves first, then croissants, then the buns.'],
     ['7:30', 'Doors open', 'Tom has the coffee dialled in, and the first loaves are cool enough to cut.'],
-    ['4 pm', 'Closing', 'What’s left goes in crates to a food bank on Chapeltown Road, the same evening.'],
+    ['4 pm', 'Closing', 'What’s left goes in crates to a food bank in Bristol, the same evening.'],
   ]
   return `
   <div class="page-head"><div class="wrap">

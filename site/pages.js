@@ -357,15 +357,15 @@ export const cakes = {
   title: `Cakes & catering · ${NAME}`,
   draw() {
     const days = openDays(Math.floor(CATERING.leadHours / 24), 31, 70).filter((d) => cakeTimes(d).length)
-    const cakeCard = (c) => `<article class="product">
-      ${photo('cake', '', c.name)}
+    const cakeCard = (c, i) => `<article class="product">
+      ${photo('cake', '', c.name, ['olive', 'lime', 'oak', 'stone', 'sage'][i % 5])}
       <div class="product-body"><h3>${esc(c.name)}</h3><p class="muted">${esc(c.about)}</p>
         <span class="meta">${c.tags.map((x) => `<span class="tag" title="${TAGS[x]}">${x.toUpperCase()}</span>`).join('')}</span>
         <label class="field"><span>Size</span><select data-size="${c.id}">${c.sizes.map(([label, p], i) => `<option value="${i}">${esc(label)} · ${money(p)}</option>`).join('')}</select></label>
         <label class="field"><span>Written on top (optional)</span><input data-msg="${c.id}" maxlength="${CAKE_MESSAGE_MAX}" placeholder="Happy birthday, Mo"></label>
         <button class="btn btn-line" type="button" data-cake="${c.id}">Add to order</button></div></article>`
-    const boxCard = (b) => `<article class="product">
-      ${photo('box', '', b.name)}
+    const boxCard = (b, i) => `<article class="product">
+      ${photo('box', '', b.name, ['olive', 'lime', 'oak', 'stone', 'sage'][(i + 2) % 5])}
       <div class="product-body"><h3>${esc(b.name)}</h3><p class="muted">${esc(b.about)}</p><p><b>${money(b.price)}</b> <span class="muted">· serves ${esc(b.serves)}</span></p>
         <button class="btn btn-line" type="button" data-box="${b.id}">Add to order</button></div></article>`
     return `${head('Cakes & catering', 'Whole cakes, sharing boxes, <em>and the room.</em>', `Order at least ${CATERING.leadHours} hours ahead and collect from the counter. For bigger gatherings, hire the café after closing.`)}

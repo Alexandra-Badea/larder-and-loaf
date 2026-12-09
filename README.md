@@ -1,6 +1,6 @@
 # Larder & Loaf
 
-The website for Larder & Loaf, a sourdough bakery and coffee shop on Harrogate Road, Chapel Allerton, Leeds.
+The website for Larder & Loaf, a sourdough bakery and coffee shop on Gloucester Road, Bishopston, Bristol.
 
 **Live:** [larder.pagesbyalexa.com](https://larder.pagesbyalexa.com/)
 
@@ -8,7 +8,7 @@ The website for Larder & Loaf, a sourdough bakery and coffee shop on Harrogate R
 
 ## What's on the site
 
-- **Open now, in Leeds time.** The top of every page says whether the café is open and until when, and today's hours light up.
+- **Open now, in Bristol time.** The top of every page says whether the café is open and until when, and today's hours light up.
 - **The loaf of the day.** Each day's special bake, and the week's loaves at a glance.
 - **A menu people can read.** Breakfast, lunch, weekend brunch, bakes and drinks as text, opening on what's served right now, with vegetarian, vegan, gluten-free and dairy-free filters and the 14 allergens under each item.
 - **Visit.** Hours and holiday closures, a map, getting there, step-free access, dogs and Wi-Fi.
@@ -26,7 +26,7 @@ The website for Larder & Loaf, a sourdough bakery and coffee shop on Harrogate R
 
 ## How it's built
 
-Plain HTML, CSS and JavaScript, no framework. The whole site is one page that draws each address (`/menu/`, `/visit/`...) from `site/main.js`; the café's facts, menu and prices are in `site/data.js`. Drawings, the logo and the map are made in code (`site/art.js`). Fonts: Lora and Figtree.
+Plain HTML, CSS and JavaScript, no framework. The whole site is one page that draws each address (`/menu/`, `/visit/`...) from `site/main.js`; the café's facts, menu and prices are in `site/data.js`. Drawings, the logo and the map are made in code (`site/art.js`). Fonts: Cormorant Garamond and Figtree.
 
 The server is `worker/larder.js` (Cloudflare Workers): it works out every price itself, keeps orders, bookings, seats and gift cards in Cloudflare D1, takes payments through Stripe Checkout (test mode only) and sends emails through Resend.
 

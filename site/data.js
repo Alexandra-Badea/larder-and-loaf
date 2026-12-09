@@ -2,22 +2,22 @@
 // what's sold out on the server (worker/larder.js); these are the starting values, and what the site
 // shows if the server can't be reached.
 //
-// Until launch, the phone number is a placeholder from Ofcom's drama range (0113 496 0000 to 0999),
+// Until launch, the phone number is a placeholder from Ofcom's drama range (0117 496 0000 to 0999),
 // so it can't ring anyone by mistake. Swap in the café's real number before going live.
 
 export const CAFE = {
   name: 'Larder & Loaf',
   full: 'Larder & Loaf Bakery & Coffee',
-  street: 'Harrogate Road',
-  area: 'Chapel Allerton',
-  town: 'Leeds LS7',
-  phone: '0113 496 0418',
-  tel: '+441134960418',
+  street: 'Gloucester Road',
+  area: 'Bishopston',
+  town: 'Bristol BS7',
+  phone: '0117 496 0418',
+  tel: '+441174960418',
   instagram: 'larderandloaf',
-  // Harrogate Road in Chapel Allerton (add the door number before launch)
-  lat: 53.8297,
-  lng: -1.5381,
-  maps: 'https://www.google.com/maps/search/?api=1&query=Harrogate+Road+Chapel+Allerton+Leeds',
+  // Gloucester Road in Bishopston (add the door number before launch)
+  lat: 51.4745,
+  lng: -2.5905,
+  maps: 'https://www.google.com/maps/search/?api=1&query=Gloucester+Road+Bishopston+Bristol',
   timezone: 'Europe/London',
   // Minutes after midnight, by day (0 is Sunday). null: closed.
   hours: {
@@ -46,7 +46,7 @@ export const SERVICE = {
 export const BAKE_OF_THE_DAY = {
   2: { name: 'Seeded rye', note: 'Dense, dark and full of sunflower and flax seeds.' },
   3: { name: 'Potato and rosemary', note: 'Soft crumb, crisp crust, roast potato baked in.' },
-  4: { name: 'Spelt and honey', note: 'A little sweet, with honey from Wharfedale.' },
+  4: { name: 'Spelt and honey', note: 'A little sweet, with honey from the Mendips.' },
   5: { name: 'Olive and thyme focaccia', note: 'Baked in trays at 10. Good with soup.' },
   6: { name: 'Fruit and walnut', note: 'Figs, raisins and walnuts. Toast it.' },
   0: { name: 'Brioche', note: 'For French toast at home. Usually gone by 11.' },
@@ -63,14 +63,14 @@ export const TAGS = { v: 'Vegetarian', vg: 'Vegan', gf: 'Gluten free', df: 'Dair
 // section, id, name, description, price in pence, tags, allergens; order: true if it can be ordered ahead
 export const MENU = [
   // ---- Breakfast
-  ['breakfast', 'toast', 'Sourdough toast', 'Two thick slices, Yorkshire butter and our jam or marmalade.', 450, ['v'], ['gluten', 'milk'], true],
+  ['breakfast', 'toast', 'Sourdough toast', 'Two thick slices, Somerset butter and our jam or marmalade.', 450, ['v'], ['gluten', 'milk'], true],
   ['breakfast', 'porridge', 'Porridge', 'Oats cooked slowly in oat milk, poached rhubarb and toasted seeds.', 650, ['vg', 'df'], ['gluten', 'sulphites'], true],
   ['breakfast', 'granola', 'Granola bowl', 'Our maple granola, thick yoghurt and fruit compote.', 680, ['v'], ['gluten', 'milk', 'nuts'], true],
-  ['breakfast', 'bacon-roll', 'Bacon roll', 'Dry-cured bacon from a farm near Thirsk, in a brioche bun, with brown sauce or ketchup.', 680, [], ['gluten', 'milk', 'egg', 'sulphites'], true],
-  ['breakfast', 'egg-muffin', 'Egg and cheese muffin', 'Fried egg, Wensleydale and chilli jam in our English muffin.', 650, ['v'], ['gluten', 'milk', 'egg'], true],
+  ['breakfast', 'bacon-roll', 'Bacon roll', 'Dry-cured bacon from a farm in Somerset, in a brioche bun, with brown sauce or ketchup.', 680, [], ['gluten', 'milk', 'egg', 'sulphites'], true],
+  ['breakfast', 'egg-muffin', 'Egg and cheese muffin', 'Fried egg, mature Cheddar and chilli jam in our English muffin.', 650, ['v'], ['gluten', 'milk', 'egg'], true],
   // ---- Lunch
   ['lunch', 'soup', 'Soup of the day', 'Always vegan, with a thick slice of sourdough and butter.', 750, ['vg'], ['gluten', 'celery'], true],
-  ['lunch', 'ham-toastie', 'Ham and cheese toastie', 'Ham hock, Lincolnshire Poacher and English mustard on sourdough.', 950, [], ['gluten', 'milk', 'mustard'], true],
+  ['lunch', 'ham-toastie', 'Ham and cheese toastie', 'Ham hock, Somerset Cheddar and English mustard on sourdough.', 950, [], ['gluten', 'milk', 'mustard'], true],
   ['lunch', 'mushroom-toastie', 'Mushroom toastie', 'Roast mushrooms, leeks and Gruyère on sourdough.', 950, ['v'], ['gluten', 'milk'], true],
   ['lunch', 'quiche', 'Quiche and salad', 'A thick slice of today’s quiche with a green salad and pickles.', 1000, ['v'], ['gluten', 'milk', 'egg', 'mustard'], true],
   ['lunch', 'grain-bowl', 'Grain bowl', 'Spelt, roast squash, beetroot, chickpeas, herbs and tahini dressing.', 1050, ['vg', 'df'], ['gluten', 'sesame'], true],
@@ -102,7 +102,7 @@ export const MENU = [
   ['drinks', 'mocha', 'Mocha', 'Espresso, milk and 70% chocolate.', 400, ['v', 'gf'], ['milk', 'soya'], true],
   ['drinks', 'hot-choc', 'Hot chocolate', '70% chocolate melted into milk.', 380, ['v', 'gf'], ['milk', 'soya'], true],
   ['drinks', 'chai', 'Chai latte', 'Spiced black tea brewed here, not from a syrup.', 380, ['v', 'gf'], ['milk'], true],
-  ['drinks', 'tea', 'Pot of tea', 'Yorkshire, Earl Grey, green, mint or chamomile.', 300, ['vg', 'gf', 'df'], [], true],
+  ['drinks', 'tea', 'Pot of tea', 'Breakfast, Earl Grey, green, mint or chamomile.', 300, ['vg', 'gf', 'df'], [], true],
   ['drinks', 'iced-latte', 'Iced latte', '', 390, ['v', 'gf'], ['milk'], true],
   ['drinks', 'orange', 'Fresh orange juice', 'Squeezed when you order.', 350, ['vg', 'gf', 'df'], [], true],
 ].map(([section, id, name, desc, price, tags, allergens, order]) => ({ section, id, name, desc, price, tags, allergens, order }))
@@ -167,18 +167,18 @@ export const GIFT = { amounts: [10, 20, 30, 50], min: 5, max: 150, months: 24 }
 // Our people and suppliers, for /story/
 export const PEOPLE = [
   { name: 'Hana', role: 'Bakes the bread', about: 'Trained in a bakery in Copenhagen and came home with a starter in her hand luggage.' },
-  { name: 'Tom', role: 'Runs the counter and the coffee', about: 'Ten years behind espresso machines in Leeds. Knows most regulars’ order before they ask.' },
+  { name: 'Tom', role: 'Runs the counter and the coffee', about: 'Ten years behind espresso machines in Bristol. Knows most regulars’ order before they ask.' },
 ]
 export const SUPPLIERS = [
-  ['Flour', 'Stoneground wheat, rye and spelt from a mill in North Yorkshire'],
+  ['Flour', 'Stoneground wheat, rye and spelt from a mill in the Cotswolds'],
   ['Coffee', 'Roasted for us in small batches, a mile up the road'],
-  ['Milk and butter', 'From a dairy in the Dales, delivered three times a week'],
-  ['Eggs and bacon', 'Free-range, from farms near Thirsk'],
-  ['Vegetables', 'From Kirkgate Market, bought on Monday mornings while we’re closed'],
+  ['Milk and butter', 'From a dairy in Somerset, delivered three times a week'],
+  ['Eggs and bacon', 'Free-range, from farms in Somerset'],
+  ['Vegetables', 'From St Nicholas Market, bought on Monday mornings while we’re closed'],
 ]
 // What regulars say: placeholders until the café's own Google reviews are added
 export const REVIEWS = [
-  { name: 'Priya S.', text: 'The cardamom buns are the best thing in LS7. I order ahead on the way to the station and they’re in a bag with my name on it.' },
+  { name: 'Priya S.', text: 'The cardamom buns are the best thing on Gloucester Road. I order ahead on the way to the station and they’re in a bag with my name on it.' },
   { name: 'Daniel M.', text: 'Took the sourdough class with my dad. We both came home with a loaf and a starter that’s still alive three months later.' },
   { name: 'Jo W.', text: 'Booked a table for six for Sunday brunch with a buggy and a dog. Nobody blinked. The shakshuka is huge.' },
 ]
