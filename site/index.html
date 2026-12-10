@@ -438,6 +438,120 @@ footer.site .base { margin-top: 56px; padding-top: 22px; border-top: 1px solid r
   .hero-photo img { animation: none; }
   .tile .photo img, .link svg, .tile .go svg, .more svg { transition: none; }
 }
+
+/* ================= Forms, refined: soft paper fields, a label that sits close, a gentle focus ring,
+   our own select arrow, checkboxes and radio days that feel like part of the café ================= */
+.field { gap: 8px; font: 600 .75rem/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.field > span { padding-left: 2px; }
+.field small { text-transform: none; letter-spacing: 0; font-size: .8125rem; padding-left: 2px; }
+.field input, .field select, .field textarea, select.milk, .price-in input, .hours-in select {
+  -webkit-appearance: none; appearance: none; width: 100%; min-height: 56px; padding: 15px 18px;
+  border: 1px solid transparent; border-radius: 14px; background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line), 0 1px 0 rgba(255, 255, 255, .7);
+  font: 400 1.0625rem/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink);
+  transition: box-shadow .25s var(--ease), background .25s var(--ease); }
+.field input::placeholder, .field textarea::placeholder { color: #a29c8d; }
+.field input:hover, .field select:hover, .field textarea:hover { box-shadow: inset 0 0 0 1px #c3b8a4; }
+.field input:focus, .field select:focus, .field textarea:focus, select.milk:focus, .price-in input:focus, .hours-in select:focus {
+  outline: none; background: #fff; box-shadow: inset 0 0 0 1.5px var(--olive), 0 0 0 5px rgba(60, 74, 55, .1); }
+.field input:user-invalid, .field textarea:user-invalid { box-shadow: inset 0 0 0 1.5px var(--warn), 0 0 0 5px rgba(168, 67, 44, .08); }
+.field select, select.milk, .hours-in select { padding-right: 46px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233c4a37' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; background-size: 18px; }
+select.milk { min-height: 42px; width: auto; padding: 8px 40px 8px 16px; border-radius: 999px; font-size: .875rem; background-position: right 12px center; background-size: 15px; }
+.field textarea { min-height: 120px; resize: vertical; }
+.field input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+.field input[type="date"] { min-height: 56px; }
+.price-in input, .hours-in select { min-height: 44px; padding: 8px 12px; border-radius: 10px; font-size: .9375rem; }
+.hours-in select { padding-right: 34px; background-position: right 10px center; background-size: 14px; }
+.toggle input, .admin-menu input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border-radius: 7px;
+  background: var(--paper); box-shadow: inset 0 0 0 1px #bfb39e; display: inline-grid; place-items: center; cursor: pointer;
+  transition: background .2s, box-shadow .2s; }
+.toggle input::after { content: ""; width: 10px; height: 6px; border-left: 2px solid var(--paper); border-bottom: 2px solid var(--paper); transform: rotate(-45deg) scale(0); margin-top: -2px; transition: transform .2s var(--ease); }
+.toggle input:checked { background: var(--olive); box-shadow: none; }
+.toggle input:checked::after { transform: rotate(-45deg) scale(1); }
+.toggle input:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.steps-form { gap: 18px; }
+.steps-form, .basket, .note.form { --pad: 0; }
+.book-layout > .steps-form, #hire-form, .gifts-form { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 3.4vw, 40px); }
+.step { display: flex; align-items: center; gap: 12px; font-size: 1.6rem; }
+.step::before { content: counter(step, decimal-leading-zero); counter-increment: step; font: 600 .6875rem/1 var(--sans); letter-spacing: .16em; color: var(--brass-2); border: 1px solid var(--brass); border-radius: 999px; padding: 6px 8px; }
+.steps-form, .basket { counter-reset: step; }
+.day-chip { min-width: 74px; min-height: 66px; border-radius: 16px; background: var(--paper); gap: 2px; transition: transform .2s var(--ease), background .2s, border-color .2s; }
+.day-chip b { font: 500 1.15rem/1 var(--serif); }
+.day-chip:hover { transform: translateY(-2px); }
+.chip[role="radio"][aria-checked="true"] { box-shadow: 0 10px 24px -14px rgba(46, 58, 42, .9); }
+.times .chip { min-height: 46px; border-radius: 12px; font-variant-numeric: tabular-nums; }
+.gift-in { border-top: 1px solid var(--line); padding-top: 14px; }
+.btn.wide { min-height: 58px; font-size: 1rem; }
+.form-status.bad { padding: 10px 14px; border-radius: 10px; background: #f6e6df; }
+.form-status.good { padding: 10px 14px; border-radius: 10px; background: #e5ecdf; }
+.form-status:empty { padding: 0; background: none; }
+
+/* ================= Movement ================= */
+/* The page fades in after each link */
+main.page-in { animation: page-in .7s var(--ease) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+/* Headings rise word by word */
+.w > span { display: inline-block; opacity: 0; transform: translateY(.45em); filter: blur(4px); transition: opacity .9s var(--ease), transform 1s var(--ease), filter .9s var(--ease); }
+.words-in .w > span, .still .w > span { opacity: 1; transform: none; filter: none; }
+/* Photos open like a curtain */
+.photo.curtain::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--lime-2); transform-origin: top; transition: transform 1.3s var(--ease); pointer-events: none; }
+.photo.curtain.open::before { transform: scaleY(0); }
+.photo.curtain img { transform: scale(1.18); transition: transform 1.8s var(--ease); }
+.photo.curtain.open img { transform: scale(1); }
+.photo.drift.curtain.open img { transform: scale(1.12); transition: transform .1s linear; }
+.hero-photo img { will-change: transform; }
+/* A slow line of what's on the counter, in outlined italics */
+.marquee { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 22px 0; }
+.marquee-run { display: flex; align-items: center; gap: 34px; width: max-content; animation: marquee 60s linear infinite; }
+.marquee span { font: italic 400 clamp(2.4rem, 5vw, 4.4rem)/1 var(--serif); color: transparent; -webkit-text-stroke: 1px var(--olive); white-space: nowrap; transition: color .4s; }
+.marquee span:hover { color: var(--olive); }
+.marquee i { width: 10px; height: 10px; border-radius: 50%; background: var(--brass); flex: none; }
+.marquee:hover .marquee-run { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+/* Cards lean under the pointer */
+.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease); transform-style: preserve-3d; will-change: transform; }
+.tile.tilt .photo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .22), transparent 55%); opacity: 0; transition: opacity .4s; pointer-events: none; }
+.tile.tilt:hover .photo::after { opacity: 1; }
+.giftcard.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.giftcard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .16) 45%, transparent 60%); background-size: 250% 100%; background-position: var(--gx, 50%) 0; pointer-events: none; z-index: 1; }
+/* The 3D coin: the badge on one side, Gloucester Road on the other, turning as you scroll */
+.story-art { position: relative; }
+.story-art > .photo { aspect-ratio: 4 / 5; }
+@media (max-width: 860px) { .story-art > .photo { aspect-ratio: 4 / 3; } }
+.coin { position: absolute; right: -44px; bottom: -48px; width: clamp(130px, 15vw, 190px); aspect-ratio: 1; perspective: 900px; z-index: 2; }
+.coin-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(calc(var(--turn, 20deg) + var(--ry, 0deg))); transition: transform .15s linear; }
+.coin-face, .coin-inner > span { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; }
+.coin-face.front { transform: translateZ(7px); filter: drop-shadow(0 24px 30px rgba(20, 22, 16, .35)); }
+.coin-face.front img { width: 100%; height: 100%; }
+.coin-face.back { transform: rotateY(180deg) translateZ(7px); background: var(--olive); color: #e6cf9f; display: grid; place-content: center; text-align: center; gap: 4px; box-shadow: inset 0 0 0 6px var(--olive-2), inset 0 0 0 7px #b08f57; }
+.coin-face.back b { font: italic 500 clamp(1.1rem, 1.6vw, 1.45rem)/1.05 var(--serif); color: var(--paper); padding: 0 16px; }
+.coin-face.back span { font: 600 .5625rem/1.2 var(--sans); letter-spacing: .2em; text-transform: uppercase; }
+.coin-inner > span { transform: translateZ(calc(var(--z) * 1.4px)); background: #24170f; backface-visibility: visible; }
+@media (max-width: 860px) { .coin { right: 14px; bottom: -40px; width: 120px; } }
+/* The header steps aside while you scroll down, and comes back when you scroll up */
+header.top { transition: transform .45s var(--ease), border-color .2s; }
+header.top.away { transform: translateY(-100%); }
+/* Buttons fill from the left */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--olive-2); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
+.btn:hover::before { transform: scaleX(1); }
+.btn-light::before { background: #fff; }
+.btn-ghost::before { background: rgba(250, 247, 241, .14); }
+.btn-line::before, .btn-paper::before, .btn-mustard::before { background: var(--olive); }
+.btn:hover { background-color: inherit; }
+.btn-red:hover, .btn:not(.btn-light):not(.btn-ghost):not(.btn-line):not(.btn-paper):not(.btn-mustard):hover { background: var(--olive); }
+/* The week's loaves: a brass dot slides to today */
+.week li { position: relative; transition: padding .3s var(--ease); }
+.week li:hover { padding-left: 10px; }
+.week li.today::before { content: ""; position: absolute; left: -18px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--brass); }
+@media (prefers-reduced-motion: reduce) {
+  main.page-in, .marquee-run { animation: none; }
+  .photo.curtain::before { display: none; } .photo.curtain img { transform: none; }
+  .btn::before { transition: none; }
+}
 </style>
 <body>
 <a class="skip" href="#main">Skip to the content</a>

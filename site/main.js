@@ -6,6 +6,7 @@ import { ART, ICON, LOGO, MAP, SPARK, sticker } from './art.js'
 import { $, $$, esc, photo, STAR } from './ui.js'
 import { load, priceOf, soldOut } from './live.js'
 import * as P from './pages.js'
+import { startMotion } from './motion.js'
 import { now, isOpen, openLine, fmtTime, fmtRange, DAYS, money } from './time.js'
 
 const app = document.getElementById('app')
@@ -126,8 +127,10 @@ function home() {
     </dl>
   </div></section>
 
+  <div class="marquee" aria-hidden="true"><div class="marquee-run">${[0, 1].map(() => MARQUEE.map((w) => `<span>${w}</span><i></i>`).join('')).join('')}</div></div>
+
   <section class="loaf-day"><div class="wrap">
-    ${photo('bread-1', 'loaf-photo', 'Sourdough loaves on the bakery table, one cut open')}
+    ${photo('bread-1', 'loaf-photo drift', 'Sourdough loaves on the bakery table, one cut open')}
     <div class="loaf-day-text">
       <p class="eyebrow">From the oven ${t.day === 1 ? 'tomorrow' : 'today'}</p>
       <h2>${esc(bake.name)}</h2>
@@ -159,7 +162,7 @@ function home() {
   </div></section>
 
   <section class="story-band"><div class="wrap split">
-    ${photo('baker', '', 'Making coffee at the Larder & Loaf counter')}
+    <div class="story-art">${photo('baker', 'drift', 'Making coffee at the Larder & Loaf counter')}${coin()}</div>
     <div class="story-text">
       <p class="eyebrow">How we bake</p>
       <h2>Forty-eight hours from flour <em>to loaf.</em></h2>
@@ -177,13 +180,24 @@ function home() {
   ${visitBlock()}`
 }
 
+const MARQUEE = ['Sourdough', 'Croissants', 'Cardamom buns', 'Flat whites', 'Weekend brunch', 'Seeded rye', 'Celebration cakes']
+
+// The logo as a coin you can turn: the badge on the front, our address on the back, and an edge between
+function coin() {
+  const edge = Array.from({ length: 10 }, (_, i) => `<span style="--z:${i - 4.5}"></span>`).join('')
+  return `<div class="coin" aria-hidden="true"><div class="coin-inner">${edge}
+    <div class="coin-face front"><img src="badge.webp" alt="" width="300" height="300" loading="lazy"></div>
+    <div class="coin-face back"><span>Baked on</span><b>Gloucester Road</b><span>Bristol · BS7</span></div>
+  </div></div>`
+}
+
 function tile(href, img, title, text, go) {
   return `<a class="tile" href="${href}">${photo(img, '', '', null, '(max-width: 900px) 100vw, 33vw')}<div class="body"><h3>${title}</h3><p>${text}</p><span class="go">${go} ${ICON.arrow}</span></div></a>`
 }
 
 function visitBlock() {
   return `<section class="visit-band">
-    ${photo('front', 'front-photo', 'The Larder & Loaf shop front on Gloucester Road', null, '100vw')}
+    ${photo('front', 'front-photo drift', 'The Larder & Loaf shop front on Gloucester Road', null, '100vw')}
     <div class="wrap visit">
     <div style="display:grid;gap:22px">
       <p class="eyebrow">Come in</p>
@@ -364,7 +378,7 @@ function draw(path) {
   if (path === '/menu/') bindMenu()
   page.bind?.()
   bindChrome()
-  reveal()
+  startMotion()
   if (location.hash) $(location.hash)?.scrollIntoView()
   else window.scrollTo(0, 0)
   $('#main h1')?.setAttribute('tabindex', '-1')
