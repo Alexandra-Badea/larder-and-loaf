@@ -552,6 +552,48 @@ header.top.away { transform: translateY(-100%); }
   .photo.curtain::before { display: none; } .photo.curtain img { transform: none; }
   .btn::before { transition: none; }
 }
+
+/* ================= Contrast and spacing, checked against WCAG 2.2: field edges and chips at least 3:1
+   against what's next to them, small text at least 4.5:1. Sections now alternate between limewash and a
+   warmer sand, and forms sit on a lighter card so the fields stand out ================= */
+:root { --sand: #e6dbc8; --card: #fffdf8; --field: #f8f4ed; --field-line: #8c8373; --brass-2: #765a2e; }
+.paper, .loaf-day, .story-band { background: var(--sand); }
+.loaf-day .week, .loaf-day .week li, .story-band .stats, .story-band .stats div + div { border-color: #cfc1a8; }
+.note, .basket, .book-layout > .steps-form, #hire-form, .ticket { background: var(--card); border-color: #ded3c1; box-shadow: 0 1px 0 rgba(255, 255, 255, .6), 0 18px 40px -32px rgba(35, 36, 31, .45); }
+.field input, .field select, .field textarea, select.milk, .price-in input, .hours-in select { background-color: var(--field); box-shadow: inset 0 0 0 1px var(--field-line); }
+.field input:hover, .field select:hover, .field textarea:hover, select.milk:hover { box-shadow: inset 0 0 0 1px var(--ink-2); }
+.field input:focus, .field select:focus, .field textarea:focus, select.milk:focus, .price-in input:focus, .hours-in select:focus { background-color: #fff; box-shadow: inset 0 0 0 2px var(--olive), 0 0 0 4px rgba(60, 74, 55, .14); }
+.field input::placeholder, .field textarea::placeholder { color: #7d7768; }
+.chip, .add, .qty button, .day-chip { border-color: var(--field-line); }
+.day-chip, .times .chip, #b-party .chip, #g-amounts .chip { background: var(--card); }
+.chip:hover, .qty button:hover { border-color: var(--olive); }
+.toggle input, .admin-menu input[type="checkbox"] { box-shadow: inset 0 0 0 1px var(--field-line); }
+.tag { border-color: #b5ab99; color: #4f5a45; }
+.board .tag { border-color: rgba(236, 231, 220, .45); color: #e3e5d6; }
+.board .item .desc, .board-note { color: #d1d4c3; }
+.facts dt, .stats dd, .crumbs, .muted, .small.muted { color: #575950; }
+/* Spacing inside the forms */
+.fields { gap: 20px 16px; }
+.field small { margin-top: 2px; line-height: 1.4; }
+#basket-rest, #b-form, #c-rest { display: grid; gap: 20px; }
+.ws-form { gap: 18px; }
+.steps-form > .btn, #b-form > .btn, #c-rest > .btn, #basket-rest > .btn, .ws-form > .btn { margin-top: 8px; }
+.steps-form > .step, #b-form > .step, #c-rest > .step, #basket-rest > .step { margin: 18px 0 0; }
+#basket-rest > .muted.small { margin-top: -4px; }
+.basket { gap: 8px; padding: clamp(22px, 2.6vw, 32px); }
+.basket-list li { gap: 14px; }
+.gift-in { padding-top: 16px; }
+.gift-in .field { margin-top: 14px; }
+.form-status:not(:empty) { margin-top: 2px; }
+@media (max-width: 960px) { .order-layout, .book-layout, .menu-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 460px) { .pick { grid-template-columns: minmax(0, 1fr); gap: 10px; } .pick-right { justify-content: flex-start; } .pick-right .price { order: -1; margin-right: auto; text-align: left; } }
+/* Bars that stick under the header move up when the header steps aside, so no gap opens above them */
+.menu-top, .order-tabs { transition: top .45s var(--ease); }
+.menu-side, .basket { transition: top .45s var(--ease); }
+.head-away .menu-top, .head-away .order-tabs { top: 0; }
+.head-away .menu-side { top: 96px; }
+.head-away .basket { top: 16px; max-height: calc(100vh - 32px); }
+.head-away .menu-sec { scroll-margin-top: 96px; }
 </style>
 <body>
 <a class="skip" href="#main">Skip to the content</a>

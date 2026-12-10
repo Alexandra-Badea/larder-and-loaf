@@ -70,6 +70,7 @@ function tilt(el, max = 6) {
 export function startMotion() {
   cleanup.forEach((fn) => fn())
   cleanup = []
+  document.documentElement.classList.remove('head-away')
   const main = document.getElementById('main')
   if (!main) return
   main.classList.remove('page-in'); void main.offsetWidth; main.classList.add('page-in')
@@ -126,6 +127,7 @@ export function startMotion() {
       const down = y > lastY + 4, up = y < lastY - 4
       if (y < 140 || up) header.classList.remove('away')
       else if (down && !document.querySelector('.drawer')) header.classList.add('away')
+      document.documentElement.classList.toggle('head-away', header.classList.contains('away'))
     }
     lastY = y
   }
