@@ -127,7 +127,7 @@ function home() {
   </div></section>
 
   <section class="loaf-day"><div class="wrap">
-    ${photo('coffee-1', 'loaf-photo', 'A latte and a croissant on an oak table')}
+    ${photo('bread-1', 'loaf-photo', 'Sourdough loaves on the bakery table, one cut open')}
     <div class="loaf-day-text">
       <p class="eyebrow">From the oven ${t.day === 1 ? 'tomorrow' : 'today'}</p>
       <h2>${esc(bake.name)}</h2>
@@ -205,6 +205,15 @@ function menuItem(m) {
   return `<li class="item${out ? ' out' : ''}" data-tags="${m.tags.join(' ')}"><span class="name">${esc(m.name)}</span><span class="price">${money(priceOf(m))}</span>${m.desc ? `<span class="desc">${esc(m.desc)}</span>` : ''}${m.tags.length || out ? `<span class="meta">${out ? '<span class="tag out">Sold out today</span>' : ''}${tags(m)}</span>` : ''}</li>`
 }
 
+// A photo above each part of the menu
+const SECTION_PHOTO = {
+  breakfast: ['brunch-2', 'Whipped ricotta and berries on toasted sourdough'],
+  lunch: ['lunch', 'A toasted sourdough sandwich with a green salad'],
+  brunch: ['brunch-1', 'Poached eggs and avocado on sourdough'],
+  bakes: ['pastry-1', 'Croissants and cardamom buns on the counter'],
+  drinks: ['coffee-1', 'A latte and a croissant on an oak table'],
+}
+
 function menuPage() {
   const t = now()
   const weekend = t.day === 0 || t.day === 6
@@ -225,7 +234,7 @@ function menuPage() {
     <div>
       ${order.map((s) => {
         const items = MENU.filter((m) => m.section === s)
-        return `<section class="menu-sec" id="${s}" style="padding-bottom:8px"><header><h2 style="font-size:clamp(1.8rem,3.4vw,2.4rem)">${sectionById(s).name}</h2><span class="muted small">${SERVICE[s].label}</span></header>
+        return `<section class="menu-sec" id="${s}" style="padding-bottom:8px">${photo(SECTION_PHOTO[s][0], 'menu-photo', SECTION_PHOTO[s][1], null, '(max-width: 960px) 100vw, 60vw')}<header><h2 style="font-size:clamp(1.8rem,3.4vw,2.4rem)">${sectionById(s).name}</h2><span class="muted small">${SERVICE[s].label}</span></header>
           <ul class="items">${items.map((m) => menuItem(m).replace('</li>', `<span class="meta allergens" hidden>${m.allergens.length ? `<b>Contains:</b> ${m.allergens.map((a) => ALLERGENS[a]).join(', ')}` : '<b>Contains:</b> none of the 14 allergens'}</span></li>`)).join('')}</ul>
           <p class="empty" hidden>Nothing here matches. Try fewer filters.</p></section>`
       }).join('')}
