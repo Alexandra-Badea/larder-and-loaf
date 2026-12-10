@@ -95,7 +95,7 @@ export const order = {
           <details class="gift-in"><summary>Got a gift card?</summary>${field('o-gift', 'Gift card code', 'autocomplete="off" placeholder="LLGC-XXXX-XXXX" style="text-transform:uppercase"')}</details>
           <button class="btn btn-red wide" type="button" id="o-go"${live.paused ? ' disabled' : ''}>${live.pay ? 'Pay' : 'Place order'}</button>
           ${status()}
-          <p class="muted small">${live.pay ? 'You pay on the next page, by card, Apple Pay or Google Pay.' : 'Pay at the counter when you collect.'} Allergies? Tell us when you collect.</p>
+          <p class="muted small">${live.pay ? 'Secure payment by Stripe on the next page: card, Apple Pay or Google Pay.' : 'Pay at the counter when you collect.'} Allergies? Tell us when you collect.</p>
         </div>
       </aside>
     </div>
@@ -194,7 +194,7 @@ function donePage(crumb, back) {
   }
 }
 export const orderDone = donePage('Order ahead', '/order/')
-export const cakesDone = donePage('Cakes & catering', '/cakes/')
+export const cakesDone = donePage('Cakes', '/cakes/')
 export const workshopsDone = donePage('Workshops', '/workshops/')
 export const giftDone = donePage('Gift cards', '/gift-cards/')
 
@@ -208,7 +208,7 @@ export const book = {
       <div class="steps-form">
         <h3 class="step">How many of you?</h3>
         <div class="chips" id="b-party" role="radiogroup" aria-label="People">${Array.from({ length: TABLES.maxParty }, (_, i) => `<button type="button" class="chip" role="radio" aria-checked="${i === 1}" data-party="${i + 1}">${i + 1}</button>`).join('')}</div>
-        <p class="muted small">More than ${TABLES.maxParty}? <a class="link" href="/cakes/#hire">Ask about private hire</a>.</p>
+        <p class="muted small">More than ${TABLES.maxParty}? <a class="link" href="/private-hire/">Ask about private hire</a>.</p>
         <h3 class="step">Which day?</h3>
         <div id="b-days">${dayChips('bday', days, days[0])}</div>
         <h3 class="step">What time?</h3>
@@ -354,7 +354,7 @@ function cakeTimes(key) {
   return out
 }
 export const cakes = {
-  title: `Cakes & catering · ${NAME}`,
+  title: `Cakes & sharing boxes · ${NAME}`,
   draw() {
     const days = openDays(Math.floor(CATERING.leadHours / 24), 31, 70).filter((d) => cakeTimes(d).length)
     const cakeCard = (c, i) => `<article class="product">
@@ -366,7 +366,7 @@ export const cakes = {
     const boxCard = (b, i) => `<article class="product">
       <div class="product-body"><h3>${esc(b.name)}</h3><p class="muted">${esc(b.about)}</p><p><b>${money(b.price)}</b> <span class="muted">· serves ${esc(b.serves)}</span></p>
         <button class="btn btn-line" type="button" data-box="${b.id}">Add to order</button></div></article>`
-    return `${head('Cakes & catering', 'Whole cakes, sharing boxes, <em>and the room.</em>', `Order at least ${CATERING.leadHours} hours ahead and collect from the counter. For bigger gatherings, hire the café after closing.`)}
+    return `${head('Cakes', 'Whole cakes and <em>sharing boxes.</em>', `Order at least ${CATERING.leadHours} hours ahead and collect from the counter.`)}
     ${params().get('cancelled') ? '<div class="wrap"><p class="notice">The payment was cancelled, so nothing was charged.</p></div>' : ''}
     <section class="tight"><div class="wrap">
       ${photo('cake', 'cakes-photo', 'A celebration cake with raspberries, and a sharing box of brownies, blondies, cupcakes and tarts', null, '100vw')}
@@ -393,24 +393,7 @@ export const cakes = {
       </div>
       <aside class="note"><h3>Good to know</h3><p class="muted">Cakes need ${CATERING.leadHours} hours. We bake them the day before and write the message in dark chocolate.</p><p class="muted">Allergies: we bake with wheat, nuts, sesame, milk and eggs in one kitchen. Ask before you order.</p><p class="muted">To change an order, call ${CAFE.phone} at least 24 hours before.</p></aside>
     </div></section>
-    <section id="hire"><div class="wrap split" style="align-items:start">
-      <div style="display:grid;gap:18px">
-        <span class="eyebrow">Private hire</span>
-        <h2>The whole café, <em>after hours.</em></h2>
-        <p class="lede">Birthdays, baby showers, book clubs and team breakfasts, for up to 30 people seated or 45 standing. We do the food, from pastries to a sit-down lunch, and you bring the people.</p>
-        ${photo('room-2', '', 'Inside Larder & Loaf')}
-      </div>
-      <form class="steps-form" id="hire-form" novalidate>
-        ${field('h-name', 'Your name', `autocomplete="name" required value="${esc(me().name || '')}"`)}
-        <div class="fields two">${field('h-email', 'Email', `type="email" autocomplete="email" required value="${esc(me().email || '')}"`)}${field('h-phone', 'Phone (optional)', `type="tel" autocomplete="tel" value="${esc(me().phone || '')}"`)}</div>
-        <label class="field"><span>What for?</span><select id="h-what"><option>Private hire</option><option>Catering for an event</option><option>A big or regular office order</option><option>Something else</option></select></label>
-        <div class="fields two">${field('h-date', 'Date', 'type="date"')}${field('h-people', 'People', 'type="number" min="1" max="200" inputmode="numeric"')}</div>
-        <label class="field"><span>Tell us about it</span><textarea id="h-message" rows="5" maxlength="2000" required></textarea></label>
-        <input type="text" id="h-company" name="company" tabindex="-1" autocomplete="off" class="vh" aria-hidden="true">
-        <button class="btn btn-ink wide" type="submit">Send</button>
-        <p class="form-status" id="h-status" role="status" aria-live="polite"></p>
-      </form>
-    </div></section>`
+    <section class="tight"><div class="wrap"><a class="more-link" href="/private-hire/"><span><b>Planning something bigger?</b> Hire the whole café after hours, for up to 30 people seated.</span><span class="link">Private hire →</span></a></div></section>`
   },
   bind() {
     const items = []
@@ -453,6 +436,32 @@ export const cakes = {
       if (res.data.url) location.href = res.data.url
       else go(res.data.done)
     }))
+    render()
+  },
+}
+
+
+// ================================================================ Private hire
+export const hire = {
+  title: `Private hire · ${NAME}`,
+  draw: () => `${head('Private hire', 'The whole café, <em>after hours.</em>', 'Birthdays, baby showers, book clubs and team breakfasts. Tell us what you have in mind and we’ll reply within two days.')}
+    <section id="hire" class="tight"><div class="wrap split" style="align-items:start">
+      <div style="display:grid;gap:18px">
+        ${photo('room-1', '', 'The banquette and oak tables at Larder & Loaf')}
+        <ul class="ticks"><li>Up to 30 people seated, or 45 standing</li><li>From 4:30pm on weekdays, after we close</li><li>We do the food, from a pastry spread to a sit-down lunch</li><li>Bring your own music; we bring the plates and the coffee</li></ul>
+      </div>
+      <form class="steps-form" id="hire-form" novalidate>
+        ${field('h-name', 'Your name', `autocomplete="name" required value="${esc(me().name || '')}"`)}
+        <div class="fields two">${field('h-email', 'Email', `type="email" autocomplete="email" required value="${esc(me().email || '')}"`)}${field('h-phone', 'Phone (optional)', `type="tel" autocomplete="tel" value="${esc(me().phone || '')}"`)}</div>
+        <label class="field"><span>What for?</span><select id="h-what"><option>Private hire</option><option>Catering for an event</option><option>A big or regular office order</option><option>Something else</option></select></label>
+        <div class="fields two">${field('h-date', 'Date', 'type="date"')}${field('h-people', 'People', 'type="number" min="1" max="200" inputmode="numeric"')}</div>
+        <label class="field"><span>Tell us about it</span><textarea id="h-message" rows="5" maxlength="2000" required></textarea></label>
+        <input type="text" id="h-company" name="company" tabindex="-1" autocomplete="off" class="vh" aria-hidden="true">
+        <button class="btn btn-ink wide" type="submit">Send</button>
+        <p class="form-status" id="h-status" role="status" aria-live="polite"></p>
+      </form>
+    </div></section>`,
+  bind() {
     $('#hire-form').addEventListener('submit', (e) => {
       e.preventDefault()
       const st2 = $('#h-status')
@@ -464,7 +473,6 @@ export const cakes = {
         $('#hire-form').innerHTML = `<div class="ticket"><p class="big">Thanks, ${esc(value('h-name').split(' ')[0] || 'we’ve got it')}.</p><p>We’ll reply within two days, usually sooner. We’ve emailed you a copy.</p></div>`
       })
     })
-    render()
   },
 }
 

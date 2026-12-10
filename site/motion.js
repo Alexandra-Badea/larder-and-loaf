@@ -27,7 +27,7 @@ function splitWords(el) {
           outer.className = 'w'
           const inner = document.createElement('span')
           inner.textContent = part
-          inner.style.transitionDelay = `${Math.min(n++ * 55, 900)}ms`
+          inner.style.transitionDelay = `${Math.min(n++ * 35, 280)}ms`
           outer.append(inner)
           frag.append(outer)
         }
@@ -96,8 +96,9 @@ export function startMotion() {
       if (t.matches('.stats dt, [data-count]')) countUp(t)
       io.unobserve(t)
     }
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 })
+  }, { rootMargin: '0px 0px 15% 0px', threshold: 0 })
   heads.forEach((h) => h !== hero && io.observe(h))
+  requestAnimationFrame(() => { for (const el of [...heads, ...photos]) if (el.getBoundingClientRect().top < innerHeight) { el.classList.add('words-in'); el.classList.add('open') } })
   photos.forEach((p) => io.observe(p))
   $$('main .stats dt').forEach((d) => io.observe(d))
   cleanup.push(() => io.disconnect())

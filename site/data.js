@@ -176,12 +176,19 @@ export const SUPPLIERS = [
   ['Eggs and bacon', 'Free-range, from farms in Somerset'],
   ['Vegetables', 'From St Nicholas Market, bought on Monday mornings while we’re closed'],
 ]
-// What regulars say: placeholders until the café's own Google reviews are added
+// What people say on Google. Sample reviews for the website concept: replace with the café's own
+// Google reviews (and its real rating and count) before launch.
+export const RATING = { score: 4.8, count: 312, source: 'Google' }
 export const REVIEWS = [
-  { name: 'Priya S.', text: 'The cardamom buns are the best thing on Gloucester Road. I order ahead on the way to the station and they’re in a bag with my name on it.' },
-  { name: 'Daniel M.', text: 'Took the sourdough class with my dad. We both came home with a loaf and a starter that’s still alive three months later.' },
-  { name: 'Jo W.', text: 'Booked a table for six for Sunday brunch with a buggy and a dog. Nobody blinked. The shakshuka is huge.' },
+  { name: 'Priya Shah', when: '2 weeks ago', stars: 5, text: 'The cardamom buns are the best thing on Gloucester Road. I order ahead on the way to the station and they’re in a bag with my name on it.' },
+  { name: 'Daniel Morris', when: '1 month ago', stars: 5, text: 'Took the sourdough class with my dad. We both came home with a loaf and a starter that’s still alive three months later.' },
+  { name: 'Jo Whitfield', when: '3 weeks ago', stars: 5, text: 'Booked a table for six for Sunday brunch with a buggy and a dog. Nobody blinked. Staff were lovely and the eggs were perfect.' },
+  { name: 'Marcus Lee', when: '5 days ago', stars: 5, text: 'Proper flat white and a croissant that shatters when you bite it. Worth the queue, or order ahead like I do now.' },
+  { name: 'Hannah Clarke', when: '2 months ago', stars: 4, text: 'Ordered a Victoria sponge for my mum’s 70th. Beautiful, not too sweet, and they wrote the message perfectly. Can get busy at weekends.' },
+  { name: 'Tom Okafor', when: '1 week ago', stars: 5, text: 'Our team orders the morning pastry box every Friday. Always on time, always gone in ten minutes.' },
 ]
+// The food hygiene rating shown on the site (a sample until the café's real rating is added)
+export const HYGIENE = { rating: 5, label: 'Very good' }
 
 export const sectionById = (id) => SECTIONS.find((s) => s.id === id)
 export const itemById = (id) => MENU.find((m) => m.id === id)

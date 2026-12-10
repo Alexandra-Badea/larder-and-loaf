@@ -1,7 +1,7 @@
 // Larder & Loaf: the whole site in one script. Pages are drawn from the address (/menu/, /visit/...),
 // so links work without reloading. The café's facts and menu are in data.js.
 
-import { CAFE, SERVICE, BAKE_OF_THE_DAY, ALLERGENS, TAGS, MENU, SECTIONS, WORKSHOPS, CAKES, BOXES, PEOPLE, SUPPLIERS, REVIEWS, sectionById } from './data.js'
+import { CAFE, SERVICE, BAKE_OF_THE_DAY, ALLERGENS, TAGS, MENU, SECTIONS, WORKSHOPS, CAKES, BOXES, PEOPLE, SUPPLIERS, REVIEWS, RATING, HYGIENE, sectionById } from './data.js'
 import { ART, ICON, MAP, SPARK, sticker } from './art.js'
 // The café's badge, the same file as on the sign and the bags
 const LOGO = '<img class="badge" src="badge.webp" alt="" width="56" height="56" decoding="async">'
@@ -19,7 +19,8 @@ const NAV = [
   ['/order/', 'Order ahead'],
   ['/book/', 'Book a table'],
   ['/workshops/', 'Workshops'],
-  ['/cakes/', 'Cakes & catering'],
+  ['/cakes/', 'Cakes'],
+  ['/private-hire/', 'Private hire'],
   ['/gift-cards/', 'Gift cards'],
   ['/visit/', 'Visit'],
 ]
@@ -49,7 +50,7 @@ function footer() {
         <a class="logo" href="/">${LOGO}<span><b>Larder &amp; Loaf</b><small>Bakery &amp; coffee · Bristol</small></span></a>
         <p style="color:#d7c9b6;max-width:30ch">Sourdough, pastries and coffee on ${CAFE.street}, ${CAFE.area}. Baked here every morning.</p>
       </div>
-      <div><h3>Open</h3><ul class="hours">${hoursList(true)}</ul></div>
+      <div><h3>Open</h3><p class="foot-hours">${footHours()}</p><p class="hygiene" aria-label="Food hygiene rating ${HYGIENE.rating} out of 5, ${HYGIENE.label}"><span>${HYGIENE.rating}</span>Food hygiene rating<br><b>${HYGIENE.label}</b></p></div>
       <div><h3>Find us</h3><ul>
         <li>${CAFE.street}<br>${CAFE.area}, ${CAFE.town}</li>
         <li><a href="tel:${CAFE.tel}">${CAFE.phone}</a></li>
@@ -68,6 +69,19 @@ function footer() {
     </div>
   </div></footer>
   <nav class="phone-bar" aria-label="Quick links"><a href="tel:${CAFE.tel}">Call</a><a href="/menu/">Menu</a><a class="go" href="/order/">Order ahead</a></nav>`
+}
+
+// The week in a few lines: days with the same hours run together ("Tue to Fri 7:30am to 4pm")
+function footHours() {
+  const order = [1, 2, 3, 4, 5, 6, 0], runs = []
+  for (const d of order) {
+    const h = CAFE.hours[d], text = h ? fmtRange(h[0], h[1]) : 'Closed'
+    const last = runs[runs.length - 1]
+    if (last && last.text === text) last.to = d
+    else runs.push({ from: d, to: d, text })
+  }
+  const day = (d) => DAYS[d].slice(0, 3)
+  return runs.map((r) => `${r.from === r.to ? DAYS[r.from] : `${day(r.from)} to ${day(r.to)}`} ${r.text === 'Closed' ? 'closed' : r.text}`).join('<br>')
 }
 
 function hoursList(compact = false) {
@@ -94,6 +108,7 @@ const PAGES = {
   '/workshops/done/': P.workshopsDone,
   '/cakes/': P.cakes,
   '/cakes/done/': P.cakesDone,
+  '/private-hire/': P.hire,
   '/gift-cards/': P.gifts,
   '/gift-cards/done/': P.giftDone,
   '/privacy/': P.privacy,
@@ -111,7 +126,7 @@ function home() {
   }).join('')
   return `
   <section class="hero">
-    ${photo('hero', 'hero-photo', 'Inside Larder & Loaf: the olive counter, brass lamps and the pastry case', null, '100vw', true)}
+    ${photo('baker', 'hero-photo', 'Pouring a flat white at the Larder & Loaf counter, croissants and pastries in the case beside her', null, '100vw', true)}
     <div class="wrap hero-text">
       <p class="eyebrow">Bakery &amp; coffee · Gloucester Road, Bristol</p>
       <h1>Bread from the oven, <em>coffee all day.</em></h1>
@@ -123,13 +138,12 @@ function home() {
   <section class="intro"><div class="wrap">
     <p class="statement">A neighbourhood bakery on Gloucester Road. We mix the dough the day before, bake at five, and open the doors at <em>half past seven.</em></p>
     <dl class="facts">
-      <div><dt>Today</dt><dd>${h ? fmtRange(h[0], h[1]) : 'Closed today'}</dd></div>
-      <div><dt>Loaf of the day</dt><dd>${h ? esc(bake.name) : 'Back on Tuesday'}</dd></div>
+      <div><dt>${isOpen().open ? 'Open now' : 'Today'}</dt><dd>${h ? fmtRange(h[0], h[1]) : 'Closed today'}</dd></div>
+      <div><dt>Call us</dt><dd><a href="tel:${CAFE.tel}">${CAFE.phone}</a></dd></div>
       <div><dt>Find us</dt><dd><a href="${CAFE.maps}" target="_blank" rel="noopener">${CAFE.street}, ${CAFE.town.split(' ').pop()}</a></dd></div>
     </dl>
   </div></section>
 
-  <div class="marquee" aria-hidden="true"><div class="marquee-run">${[0, 1].map(() => MARQUEE.map((w) => `<span>${w}</span><i></i>`).join('')).join('')}</div></div>
 
   <section class="loaf-day"><div class="wrap">
     ${photo('bread-1', 'loaf-photo drift', 'Sourdough loaves on the bakery table, one cut open')}
@@ -137,7 +151,7 @@ function home() {
       <p class="eyebrow">From the oven ${t.day === 1 ? 'tomorrow' : 'today'}</p>
       <h2>${esc(bake.name)}</h2>
       <p class="lede">${esc(bake.note)} On the counter with our country sourdough, croissants and cardamom buns.</p>
-      <ol class="week">${[2, 3, 4, 5, 6, 0].map((d) => `<li class="${d === t.day ? 'today' : ''}"><span>${DAYS[d]}</span><b>${esc(BAKE_OF_THE_DAY[d].name)}</b></li>`).join('')}</ol>
+      <p class="week-line"><span>The rest of the week</span>${[2, 3, 4, 5, 6, 0].filter((d) => d !== t.day).map((d) => `<b>${DAYS[d].slice(0, 3)}</b> ${esc(BAKE_OF_THE_DAY[d].name.toLowerCase())}`).join(' · ')}</p>
       <a class="link" href="/order/">Keep one for me ${ICON.arrow}</a>
     </div>
   </div></section>
@@ -153,18 +167,18 @@ function home() {
     <div class="tiles">
       ${tile('/order/', 'pastry-1', 'Order ahead', 'Coffee and bakes ready at the time you pick, with your name on.', 'Order now')}
       ${tile('/book/', 'room-1', 'Book a table', 'Breakfast, lunch or weekend brunch, up to 6 people.', 'See free times')}
-      ${tile('/workshops/', 'workshop', 'Baking classes', 'Sourdough, croissants and kids’ buns, in the bakery after closing.', 'See dates')}
+      ${tile('/workshops/', 'workshop', 'Workshops', 'Sourdough, croissants and kids’ buns, in the bakery after closing.', 'See dates')}
     </div>
     <ul class="more">
       <li><a href="/cakes/"><span>Celebration cakes</span><small>${CAKES.length} cakes to order whole, 48 hours ahead</small>${ICON.arrow}</a></li>
       <li><a href="/cakes/#boxes"><span>Sharing boxes</span><small>For the office or a party, from ${money(Math.min(...BOXES.map((b) => b.price)))}</small>${ICON.arrow}</a></li>
       <li><a href="/gift-cards/"><span>Gift cards</span><small>From £5 to £150, sent by email</small>${ICON.arrow}</a></li>
-      <li><a href="/cakes/#hire"><span>Private hire</span><small>The whole café, after hours</small>${ICON.arrow}</a></li>
+      <li><a href="/private-hire/"><span>Private hire</span><small>The whole café, after hours</small>${ICON.arrow}</a></li>
     </ul>
   </div></section>
 
   <section class="story-band"><div class="wrap split">
-    <div class="story-art">${photo('baker', 'drift', 'Making coffee at the Larder & Loaf counter')}${coin()}</div>
+    <div class="story-art">${photo('hero', 'drift', 'Inside Larder & Loaf: the olive counter, brass lamps and oak tables')}${coin()}</div>
     <div class="story-text">
       <p class="eyebrow">How we bake</p>
       <h2>Forty-eight hours from flour <em>to loaf.</em></h2>
@@ -175,14 +189,16 @@ function home() {
   </div></section>
 
   <section class="reviews"><div class="wrap">
-    <p class="eyebrow center">What regulars say</p>
-    <div class="quotes">${REVIEWS.map((r) => `<figure class="quote"><span class="stars" role="img" aria-label="5 out of 5">${STAR.repeat(5)}</span><blockquote>“${esc(r.text)}”</blockquote><figcaption>${esc(r.name)}</figcaption></figure>`).join('')}</div>
+    <div class="rating">
+      <p class="eyebrow">What people say</p>
+      <p class="rating-score"><b>${RATING.score.toFixed(1)}</b><span class="stars" role="img" aria-label="${RATING.score} out of 5">${STAR.repeat(5)}</span></p>
+      <p class="muted small">${RATING.count} reviews on ${RATING.source}</p>
+    </div>
+    <div class="quotes">${REVIEWS.map((r) => `<figure class="quote"><div class="quote-head"><span class="avatar" aria-hidden="true">${esc(r.name[0])}</span><span><b>${esc(r.name)}</b><small>${esc(r.when)} · ${RATING.source}</small></span></div><span class="stars" role="img" aria-label="${r.stars} out of 5">${STAR.repeat(r.stars)}${'<i></i>'.repeat(5 - r.stars)}</span><blockquote>${esc(r.text)}</blockquote></figure>`).join('')}</div>
   </div></section>
 
   ${visitBlock()}`
 }
-
-const MARQUEE = ['Sourdough', 'Croissants', 'Cardamom buns', 'Flat whites', 'Weekend brunch', 'Seeded rye', 'Celebration cakes']
 
 // The logo as a coin you can turn: the badge on the front, our address on the back, and an edge between
 function coin() {
@@ -397,7 +413,13 @@ const NOT_FOUND = { title: `Page not found · ${CAFE.name}`, draw: () => `<div c
 
 function bindChrome() {
   const head = $('header.top')
-  const lined = () => head.classList.toggle('lined', scrollY > 10)
+  // The phone bar waits until the page's own buttons have scrolled away, so it never covers them
+  const heroCta = $('main .hero .row, main .page-head')
+  const lined = () => {
+    head.classList.toggle('lined', scrollY > 10)
+    const past = heroCta ? heroCta.getBoundingClientRect().bottom < 0 : scrollY > 200
+    document.documentElement.classList.toggle('bar-on', past)
+  }
   addEventListener('scroll', lined, { passive: true })
   lined()
   $('.burger')?.addEventListener('click', openDrawer)
