@@ -2,7 +2,9 @@
 // so links work without reloading. The café's facts and menu are in data.js.
 
 import { CAFE, SERVICE, BAKE_OF_THE_DAY, ALLERGENS, TAGS, MENU, SECTIONS, WORKSHOPS, CAKES, BOXES, PEOPLE, SUPPLIERS, REVIEWS, sectionById } from './data.js'
-import { ART, ICON, LOGO, MAP, SPARK, sticker } from './art.js'
+import { ART, ICON, MAP, SPARK, sticker } from './art.js'
+// The café's badge, the same file as on the sign and the bags
+const LOGO = '<img class="badge" src="badge.webp" alt="" width="56" height="56" decoding="async">'
 import { $, $$, esc, photo, STAR } from './ui.js'
 import { load, priceOf, soldOut } from './live.js'
 import * as P from './pages.js'
